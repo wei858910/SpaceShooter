@@ -27,6 +27,8 @@ class AEnemyBase : AActor
     void Tick(float DeltaSeconds)
     {
         LookAtTargetPawn(DeltaSeconds);
+
+        DrawDebugSphereAtSocketLocation();
     }
 
     void LookAtTargetPawn(float DeltaSeconds)
@@ -42,5 +44,12 @@ class AEnemyBase : AActor
             FRotator InterpRotation = Math::RInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, EnemyLookAtTargetInterpSpeed);
             SetActorRotation(InterpRotation);
         }
+    }
+
+    void DrawDebugSphereAtSocketLocation()
+    {
+        System::DrawDebugSphere(EnemyMesh.GetSocketLocation(n"Socket_L"), 5.f, LineColor = FLinearColor::DPink);
+        System::DrawDebugSphere(EnemyMesh.GetSocketLocation(n"Socket_M"), 5.f, LineColor = FLinearColor::Green);
+        System::DrawDebugSphere(EnemyMesh.GetSocketLocation(n"Socket_R"), 5.f, LineColor = FLinearColor::LucBlue);
     }
 };
