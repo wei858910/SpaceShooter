@@ -8,6 +8,9 @@ class AEnemyBase : AActor
 
     protected APawn TargetPawn;
 
+    UPROPERTY()
+    float EnemyLookAtTargetInterpSpeed = 3.;
+
     UFUNCTION(BlueprintOverride)
     void BeginPlay()
     {
@@ -23,10 +26,10 @@ class AEnemyBase : AActor
     UFUNCTION(BlueprintOverride)
     void Tick(float DeltaSeconds)
     {
-        LookAtTargetPawn();
+        LookAtTargetPawn(DeltaSeconds);
     }
 
-    void LookAtTargetPawn()
+    void LookAtTargetPawn(float DeltaSeconds)
     {
         if (IsValid(TargetPawn))
         {
@@ -34,7 +37,10 @@ class AEnemyBase : AActor
             FVector SourceLocation = GetActorLocation();
             // FindLookAtRotation(const FVector& Start, const FVector& Target)
             FRotator TargetRotation = FRotator::MakeFromX(TargetLocation - SourceLocation);
-            SetActorRotation(TargetRotation);
+
+            FRotator CurrentRotation = GetActorRotation();
+            FRotator InterpRotation = Math::RInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, EnemyLookAtTargetInterpSpeed);
+            SetActorRotation(InterpRotation);
         }
     }
 };
