@@ -21,6 +21,13 @@ class AEnemyBase : AActor
     UFUNCTION(BlueprintOverride)
     void BeginPlay()
     {
+        System::SetTimer(this, n"GetDefaultPawn", 2.f, false);
+        System::SetTimer(this, n"SpawnBreamBlaster", 3.f, true);
+    }
+
+    UFUNCTION()
+    void GetDefaultPawn()
+    {
         TArray<APawn> DefaultPawnArr;
         GetAllActorsOfClass(APawn, DefaultPawnArr);
 
@@ -28,8 +35,6 @@ class AEnemyBase : AActor
         {
             TargetPawn = DefaultPawnArr[0];
         }
-
-        SpawnBreamBlaster();
     }
 
     UFUNCTION(BlueprintOverride)
@@ -44,15 +49,20 @@ class AEnemyBase : AActor
     {
         if (IsValid(TargetPawn))
         {
-            FVector TargetLocation = TargetPawn.GetActorLocation();
-            FVector SourceLocation = GetActorLocation();
-            // FindLookAtRotation(const FVector& Start, const FVector& Target)
-            FRotator TargetRotation = FRotator::MakeFromX(TargetLocation - SourceLocation);
-
+            FRotator TargetRotation = GetTargetRotation();
             FRotator CurrentRotation = GetActorRotation();
             FRotator InterpRotation = Math::RInterpTo(CurrentRotation, TargetRotation, DeltaSeconds, EnemyLookAtTargetInterpSpeed);
             SetActorRotation(InterpRotation);
         }
+    }
+
+    protected FRotator GetTargetRotation()
+    {
+        FVector TargetLocation = TargetPawn.GetActorLocation();
+        FVector SourceLocation = GetActorLocation();
+        // FindLookAtRotation(const FVector& Start, const FVector& Target)
+        FRotator TargetRotation = FRotator::MakeFromX(TargetLocation - SourceLocation);
+        return TargetRotation;
     }
 
     void DrawDebugSphereAtSocketLocation()
@@ -62,6 +72,7 @@ class AEnemyBase : AActor
         System::DrawDebugSphere(EnemyMesh.GetSocketLocation(Socket_R), 5.f, LineColor = FLinearColor::LucBlue);
     }
 
+    UFUNCTION()
     void SpawnBreamBlaster()
     {
         if (IsValid(BlasterBeamClass))
@@ -72,9 +83,9 @@ class AEnemyBase : AActor
 
             FRotator BeamRotation = GetActorRotation();
 
-            SpawnActor(BlasterBeamClass, SocketLeftLocation, BeamRotation).SetLifeSpan(5.f);
-            SpawnActor(BlasterBeamClass, SocketMiddleLocation, BeamRotation).SetLifeSpan(4.f);
-            SpawnActor(BlasterBeamClass, SocketRightLocation, BeamRotation).SetLifeSpan(3.f);
+            SpawnActor(BlasterBeamClass, SocketLeftLocation, BeamRotation);
+            SpawnActor(BlasterBeamClass, SocketMiddleLocation, BeamRotation);
+            SpawnActor(BlasterBeamClass, SocketRightLocation, BeamRotation);
         }
     }
 };
