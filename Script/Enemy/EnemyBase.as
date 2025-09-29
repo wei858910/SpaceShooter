@@ -4,6 +4,9 @@ class AEnemyBase : AActor
     USceneComponent Root;
 
     UPROPERTY(DefaultComponent)
+    USceneComponent MeshRoot;
+
+    UPROPERTY(DefaultComponent, Attach = MeshRoot)
     UStaticMeshComponent EnemyMesh;
 
     protected APawn TargetPawn;
@@ -14,8 +17,14 @@ class AEnemyBase : AActor
     UPROPERTY()
     TSubclassOf<ABlasterBeamBase> BlasterBeamClass;
 
+    UPROPERTY()
+    UNiagaraSystem BlasterBeamBurst;
+
+    UPROPERTY(Category = "Rfile")
     protected FName Socket_L = n"Socket_L";
+    UPROPERTY(Category = "Rfile")
     protected FName Socket_M = n"Socket_M";
+    UPROPERTY(Category = "Rfile")
     protected FName Socket_R = n"Socket_R";
 
     UFUNCTION(BlueprintOverride)
@@ -42,7 +51,7 @@ class AEnemyBase : AActor
     {
         LookAtTargetPawn(DeltaSeconds);
 
-        DrawDebugSphereAtSocketLocation();
+        // DrawDebugSphereAtSocketLocation();
     }
 
     void LookAtTargetPawn(float DeltaSeconds)
@@ -77,15 +86,33 @@ class AEnemyBase : AActor
     {
         if (IsValid(BlasterBeamClass))
         {
-            FVector SocketLeftLocation = EnemyMesh.GetSocketLocation(Socket_L);
-            FVector SocketMiddleLocation = EnemyMesh.GetSocketLocation(Socket_M);
-            FVector SocketRightLocation = EnemyMesh.GetSocketLocation(Socket_R);
+            SpawnBeam(Socket_L);
+            SpawnBeam(Socket_M);
+            SpawnBeam(Socket_R);
 
-            FRotator BeamRotation = GetActorRotation();
-
-            SpawnActor(BlasterBeamClass, SocketLeftLocation, BeamRotation);
-            SpawnActor(BlasterBeamClass, SocketMiddleLocation, BeamRotation);
-            SpawnActor(BlasterBeamClass, SocketRightLocation, BeamRotation);
+            SpawnBeamBurst(Socket_L);
+            SpawnBeamBurst(Socket_M);
+            SpawnBeamBurst(Socket_R);
         }
+    }
+
+    void SpawnBeam(const FName SocketName)
+    {
+        if (BlasterBeamClass == nullptr)
+            return;
+
+        FVector SocketLocation = EnemyMesh.GetSocketLocation(SocketName);
+        FRotator SocketRotation = GetActorRotation();
+
+        SpawnActor(BlasterBeamClass, SocketLocation, SocketRotation);
+    }
+
+    void SpawnBeamBurst(const FName SocketName)
+    {
+        if (BlasterBeamBurst == nullptr)
+            return;
+
+        FTransform SocketTransform = EnemyMesh.GetSocketTransform(SocketName);
+        Niagara::SpawnSystemAtLocation(BlasterBeamBurst, SocketTransform.GetLocation(), SocketTransform.GetRotation().Rotator());
     }
 };
