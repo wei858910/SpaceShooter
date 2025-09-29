@@ -22,7 +22,7 @@ class AEnemyBase : AActor
     void BeginPlay()
     {
         System::SetTimer(this, n"GetDefaultPawn", 2.f, false);
-        System::SetTimer(this, n"SpawnBreamBlaster", 3.f, true);
+        System::SetTimer(this, n"SpawnBeamBlaster", 3.f, true);
     }
 
     UFUNCTION()
@@ -73,7 +73,7 @@ class AEnemyBase : AActor
     }
 
     UFUNCTION()
-    void SpawnBreamBlaster()
+    void SpawnBeamBlaster()
     {
         if (IsValid(BlasterBeamClass))
         {
