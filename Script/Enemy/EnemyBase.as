@@ -20,6 +20,9 @@ class AEnemyBase : AActor
     UPROPERTY()
     UNiagaraSystem BlasterBeamBurst;
 
+    UPROPERTY()
+    UMetaSoundSource RifleFireSound;
+
     UPROPERTY(Category = "Rfile")
     protected FName Socket_L = n"Socket_L";
     UPROPERTY(Category = "Rfile")
@@ -114,5 +117,9 @@ class AEnemyBase : AActor
 
         FTransform SocketTransform = EnemyMesh.GetSocketTransform(SocketName);
         Niagara::SpawnSystemAtLocation(BlasterBeamBurst, SocketTransform.GetLocation(), SocketTransform.GetRotation().Rotator());
+
+        if (RifleFireSound == nullptr)
+            return;
+        Gameplay::PlaySoundAtLocation(RifleFireSound, SocketTransform.GetLocation(), SocketTransform.GetRotation().Rotator());
     }
 };
